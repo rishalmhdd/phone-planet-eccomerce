@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+demo/node_modules/
+
+# Production build output
+dist/
+demo/dist/
+
+# Logs & local env
+*.log
+.env
+.env.*
+!.env.example
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
