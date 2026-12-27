@@ -1,21 +1,8 @@
 import { useMemo, useState } from 'react';
-import {
-  ArrowRight,
-  ChevronDown,
-  FileText,
-  MapPin,
-  MessageCircle,
-  Search,
-  ShieldCheck,
-  ShoppingBag,
-  Smartphone,
-  Star,
-  Store,
-  Truck,
-  X,
-} from 'lucide-react';
 import { BrandLogo } from './components/BrandLogo';
 import { CartDrawer, CartItem } from './components/CartDrawer';
+import { CustomSelect } from './components/CustomSelect';
+import { ArrowRightIcon, BagIcon, CloseIcon, SearchIcon } from './components/Icons';
 import { ProductModal } from './components/ProductModal';
 import { TrackOrderModal } from './components/TrackOrderModal';
 import {
@@ -35,7 +22,21 @@ import {
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'discount';
 
+const SORT_OPTIONS = [
+  { value: 'featured', label: 'Featured' },
+  { value: 'price-asc', label: 'Price: Low to High' },
+  { value: 'price-desc', label: 'Price: High to Low' },
+  { value: 'discount', label: 'Biggest Discount' },
+];
+
+const HERO_SLIDES = [
+  { product: PRODUCTS[2], caption: 'Petrol Vegan Leather Case', tag: 'Cases' },
+  { product: PRODUCTS[3], caption: '65W GaN Dual USB-C Charger', tag: 'Charging' },
+  { product: PRODUCTS[5], caption: 'Slate ANC Wireless Earbuds', tag: 'Audio' },
+];
+
 export default function App() {
+  const [heroIndex, setHeroIndex] = useState(0);
   const [selectedBrandId, setSelectedBrandId] = useState<string>('');
   const [selectedModel, setSelectedModel] = useState<string>('');
   const [activeCategory, setActiveCategory] = useState<CategoryId>('all');
@@ -55,6 +56,21 @@ export default function App() {
   const selectedBrand = useMemo(
     () => PHONE_BRANDS.find((b) => b.id === selectedBrandId) || null,
     [selectedBrandId]
+  );
+
+  const brandOptions = useMemo(
+    () =>
+      PHONE_BRANDS.map((b) => ({
+        value: b.id,
+        label: b.name,
+        meta: `${b.models.length}`,
+      })),
+    []
+  );
+
+  const modelOptions = useMemo(
+    () => (selectedBrand ? selectedBrand.models.map((m) => ({ value: m, label: m })) : []),
+    [selectedBrand]
   );
 
   const filteredProducts = useMemo(() => {
@@ -182,14 +198,13 @@ export default function App() {
   };
 
   const dirBrand = PHONE_BRANDS.find((b) => b.id === expandedDirBrand) || PHONE_BRANDS[0];
-
-  const heroProducts = [PRODUCTS[2], PRODUCTS[3], PRODUCTS[5]];
+  const currentHero = HERO_SLIDES[heroIndex];
 
   return (
-    <div className="min-h-screen bg-white text-[#111827]">
-      {/* Single, clean sticky header — solid deep navy matching logo theme (no grid) */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0A1018]/98 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-white text-[#12161C]">
+      {/* Header — quiet, single row, solid obsidian-navy matching logo theme */}
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0C1016]">
+        <div className="mx-auto flex h-[66px] max-w-[1280px] items-center justify-between gap-5 px-5 sm:px-8">
           <a
             href="#top"
             onClick={(e) => {
@@ -202,16 +217,15 @@ export default function App() {
             <BrandLogo tone="light" />
           </a>
 
-          {/* Quiet center navigation */}
-          <nav className="hidden items-center gap-7 text-[13px] font-medium text-[#C5D0DC] lg:flex">
+          <nav className="hidden items-center gap-8 text-[13px] font-medium text-[#B8C2D0] lg:flex">
             <a href="#catalog-section" className="transition hover:text-white">
               Shop
             </a>
             <a href="#brands-directory" className="transition hover:text-white">
-              Phone Models
+              Models
             </a>
             <a href="#about-store" className="transition hover:text-white">
-              Our Stores
+              Stores
             </a>
             <button
               type="button"
@@ -221,38 +235,38 @@ export default function App() {
               }}
               className="transition hover:text-white"
             >
-              Track Order
+              Track order
             </button>
           </nav>
 
-          {/* Compact Search + Cart */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="relative hidden w-60 md:block lg:w-64">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7D8DA1]" />
+          <div className="flex items-center gap-3">
+            {/* Desktop Search */}
+            <div className="relative hidden w-60 md:block">
+              <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-[15px] w-[15px] -translate-y-1/2 text-[#7C8797]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search model or item..."
-                className="w-full rounded-md border border-white/12 bg-white/[0.06] py-1.5 pl-8 pr-7 text-[13px] text-white placeholder:text-[#7D8DA1] outline-none transition focus:border-[#2AC7C2]/70 focus:bg-white/[0.09]"
+                placeholder="Search model or SKU"
+                className="h-9 w-full rounded-[2px] border border-white/15 bg-white/[0.06] pl-9 pr-8 text-[13px] text-white placeholder:text-[#7C8797] outline-none transition focus:border-[#35C6C0]/75 focus:bg-white/[0.09]"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7D8DA1] hover:text-white"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7C8797] hover:text-white"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <CloseIcon className="h-3 w-3" />
                 </button>
               )}
 
               {searchQuery.trim().length >= 2 &&
                 (searchSuggestions.models.length > 0 || searchSuggestions.products.length > 0) && (
-                  <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 overflow-hidden rounded-md border border-[#E5E7EB] bg-white shadow-xl">
+                  <div className="animate-panel-fade absolute left-0 right-0 top-[calc(100%+6px)] z-50 overflow-hidden rounded-[2px] border border-[#CFD5DE] bg-white shadow-[0_14px_34px_-10px_rgba(12,16,22,0.25)]">
                     {searchSuggestions.models.length > 0 && (
-                      <div className="border-b border-[#F1F5F9] p-2">
-                        <p className="px-2 pb-1 text-[11px] font-medium text-[#6B7280]">
+                      <div className="border-b border-[#ECEFF3] p-1.5">
+                        <p className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#818996]">
                           Phone models
                         </p>
                         {searchSuggestions.models.map((m) => (
@@ -263,17 +277,17 @@ export default function App() {
                               setSearchQuery('');
                               handleSelectModelFromDirectory(m.brandId, m.model);
                             }}
-                            className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-[13px] text-[#111827] hover:bg-[#F4F5F7]"
+                            className="flex w-full items-center justify-between rounded-[2px] px-2.5 py-1.5 text-left text-[13px] text-[#12161C] hover:bg-[#F2F3F5]"
                           >
                             <span>{m.model}</span>
-                            <span className="text-[11px] text-[#6B7280]">{m.brandName}</span>
+                            <span className="text-[11px] text-[#818996]">{m.brandName}</span>
                           </button>
                         ))}
                       </div>
                     )}
                     {searchSuggestions.products.length > 0 && (
-                      <div className="p-2">
-                        <p className="px-2 pb-1 text-[11px] font-medium text-[#6B7280]">
+                      <div className="p-1.5">
+                        <p className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#818996]">
                           Products
                         </p>
                         {searchSuggestions.products.map((p) => (
@@ -284,18 +298,18 @@ export default function App() {
                               setSearchQuery('');
                               setActiveProduct(p);
                             }}
-                            className="flex w-full items-center gap-2.5 rounded px-2 py-1.5 text-left hover:bg-[#F4F5F7]"
+                            className="flex w-full items-center gap-2.5 rounded-[2px] px-2.5 py-1.5 text-left hover:bg-[#F2F3F5]"
                           >
                             <img
                               src={p.variants[0].image}
                               alt=""
-                              className="h-8 w-8 rounded bg-[#F4F5F7] object-cover"
+                              className="h-8 w-8 rounded-[2px] bg-[#F2F3F5] object-cover"
                             />
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-[13px] font-medium text-[#111827]">
+                              <p className="truncate text-[13px] font-medium text-[#12161C]">
                                 {p.name}
                               </p>
-                              <p className="tabular text-[11px] text-[#525D6B]">
+                              <p className="tabular text-[11px] text-[#5A6270]">
                                 {formatINR(p.price)}
                               </p>
                             </div>
@@ -309,125 +323,107 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => {
-                setTrackInitialId(orders[0]?.orderId);
-                setTrackOpen(true);
-              }}
-              aria-label="Track order"
-              className="rounded-md p-2 text-[#C5D0DC] transition hover:bg-white/10 hover:text-white lg:hidden"
-            >
-              <Truck className="h-4 w-4" />
-            </button>
-
-            <button
-              type="button"
               onClick={() => setCartOpen(true)}
               aria-label={`Open cart with ${cartCount} items`}
-              className="inline-flex items-center gap-2 rounded-md bg-white px-3.5 py-2 text-[13px] font-medium text-[#0A1018] transition hover:bg-[#F1F5F9]"
+              className="inline-flex h-9 items-center gap-2 rounded-[2px] bg-white px-3.5 text-[13px] font-medium text-[#0C1016] transition hover:bg-[#EAEEF3]"
             >
-              <ShoppingBag className="h-4 w-4" />
+              <BagIcon className="h-[15px] w-[15px]" />
               <span className="hidden sm:inline">Cart</span>
-              <span className="tabular text-[12px] font-semibold text-[#525D6B]">
-                ({cartCount})
-              </span>
+              <span className="tabular text-[12px] text-[#5A6270]">{cartCount}</span>
             </button>
           </div>
         </div>
 
-        {/* Mobile Search Row */}
-        <div className="border-t border-white/10 px-4 py-2 md:hidden">
+        {/* Mobile Search */}
+        <div className="border-t border-white/10 px-5 py-2.5 md:hidden">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7D8DA1]" />
+            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-[14px] w-[14px] -translate-y-1/2 text-[#7C8797]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search phone model, cover or charger..."
-              className="w-full rounded-md border border-white/12 bg-white/[0.06] py-2 pl-9 pr-3 text-[13px] text-white placeholder:text-[#7D8DA1] outline-none focus:border-[#2AC7C2]/70"
+              placeholder="Search phone model, cover or charger"
+              className="h-9 w-full rounded-[2px] border border-white/15 bg-white/[0.06] pl-9 pr-3 text-[13px] text-white placeholder:text-[#7C8797] outline-none focus:border-[#35C6C0]/75"
             />
           </div>
         </div>
       </header>
 
       <main id="top">
-        {/* HERO — Clean solid deep navy surface (no grid, no gradient headline, no pill badge) */}
-        <section className="bg-[#0A1018] text-white">
-          <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-16">
-            {/* Left Copy + Crisp White Model Finder */}
+        {/* HERO — Confident flagship split with ONE focal product switcher (01/02/03) */}
+        <section className="bg-[#0C1016] text-white">
+          <div className="mx-auto grid max-w-[1280px] grid-cols-1 items-center gap-10 px-5 py-12 sm:px-8 sm:py-14 lg:grid-cols-12 lg:gap-12 lg:py-16">
+            {/* Left column */}
             <div className="lg:col-span-6">
-              <h1 className="text-[34px] font-semibold leading-[1.12] tracking-[-0.03em] text-white sm:text-[44px] lg:text-[48px]">
-                Mobile covers, chargers &amp; daily accessories.
+              <h1 className="font-display text-[36px] font-semibold leading-[1.08] tracking-[-0.025em] text-white sm:text-[46px] lg:text-[50px]">
+                Covers, chargers &amp; everyday mobile gear.
               </h1>
 
-              <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-[#A3B1C2]">
-                Stocked at {STORE_INFO.parentName} retail stores and shipped across India by
-                courier. Select your phone model below to view accessories that actually fit.
+              <p className="mt-4 max-w-[460px] text-[15px] leading-[1.6] text-[#9AA5B4]">
+                Direct from {STORE_INFO.parentName} retail counters to your doorstep. Pick your
+                exact handset below to filter matching accessories before checkout.
               </p>
 
-              {/* Clean solid white finder box — bridges the dark hero and white store */}
-              <div className="mt-7 max-w-xl rounded-md bg-white p-4 text-[#111827] shadow-lg shadow-black/20 sm:p-5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[13px] font-semibold text-[#111827]">
-                    Shop by your phone model
+              {/* Custom-dropdown model finder card */}
+              <div className="mt-8 max-w-[540px] rounded-[2px] bg-white p-5 text-[#12161C]">
+                <div className="mb-3 flex items-baseline justify-between">
+                  <span className="font-display text-[13px] font-semibold text-[#12161C]">
+                    Filter by phone model
                   </span>
                   {(selectedBrandId || selectedModel) && (
                     <button
                       type="button"
                       onClick={clearModelFilter}
-                      className="text-[12px] font-medium text-[#0E7C79] hover:underline"
+                      className="text-[12px] font-medium text-[#0B7A75] underline-offset-4 hover:underline"
                     >
-                      Clear
+                      Reset filter
                     </button>
                   )}
                 </div>
 
-                <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-12">
-                  <select
-                    aria-label="Select phone brand"
-                    value={selectedBrandId}
-                    onChange={(e) => {
-                      setSelectedBrandId(e.target.value);
-                      setSelectedModel('');
-                    }}
-                    className="rounded-md border border-[#D1D5DB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#0A1018] sm:col-span-4"
-                  >
-                    <option value="">All Brands</option>
-                    {PHONE_BRANDS.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.name}
-                      </option>
-                    ))}
-                  </select>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+                  <div className="sm:col-span-4">
+                    <CustomSelect
+                      placeholder="Brand"
+                      value={selectedBrandId}
+                      options={brandOptions}
+                      allowEmpty
+                      emptyLabel="All brands"
+                      onChange={(val) => {
+                        setSelectedBrandId(val);
+                        setSelectedModel('');
+                      }}
+                    />
+                  </div>
 
-                  <select
-                    aria-label="Select phone model"
-                    value={selectedModel}
-                    onChange={(e) => setSelectedModel(e.target.value)}
-                    disabled={!selectedBrand}
-                    className="rounded-md border border-[#D1D5DB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#0A1018] disabled:bg-[#F9FAFB] disabled:text-[#9CA3AF] sm:col-span-5"
-                  >
-                    <option value="">
-                      {selectedBrand ? 'Select model...' : 'Choose brand first'}
-                    </option>
-                    {selectedBrand?.models.map((m) => (
-                      <option key={m} value={m}>
-                        {m}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="sm:col-span-5">
+                    <CustomSelect
+                      placeholder={selectedBrand ? 'Select model' : 'Pick brand first'}
+                      value={selectedModel}
+                      options={modelOptions}
+                      disabled={!selectedBrand}
+                      searchable
+                      searchPlaceholder="Search model..."
+                      allowEmpty
+                      emptyLabel={selectedBrand ? `All ${selectedBrand.name}` : 'All models'}
+                      onChange={setSelectedModel}
+                    />
+                  </div>
 
-                  <button
-                    type="button"
-                    onClick={scrollToCatalog}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#0A1018] px-4 py-2.5 text-[13px] font-medium text-white transition hover:bg-[#192435] sm:col-span-3"
-                  >
-                    Browse
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
+                  <div className="sm:col-span-3">
+                    <button
+                      type="button"
+                      onClick={scrollToCatalog}
+                      className="flex h-11 w-full items-center justify-center gap-1.5 rounded-[2px] bg-[#0C1016] px-4 text-[13px] font-medium text-white transition hover:bg-[#1E2633]"
+                    >
+                      Show
+                      <ArrowRightIcon className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[12px] text-[#6B7280]">
-                  <span>Popular:</span>
+                <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#6E7785]">
+                  <span>Quick pick:</span>
                   {[
                     { brandId: 'apple', model: 'iPhone 15 Pro' },
                     { brandId: 'samsung', model: 'Galaxy S24 Ultra' },
@@ -437,134 +433,136 @@ export default function App() {
                       key={item.model}
                       type="button"
                       onClick={() => handleSelectModelFromDirectory(item.brandId, item.model)}
-                      className="rounded bg-[#F3F4F6] px-2 py-0.5 text-[#374151] transition hover:bg-[#E5E7EB] hover:text-[#111827]"
+                      className="text-[#1E242D] underline decoration-[#CFD5DE] underline-offset-4 transition hover:text-[#0B7A75] hover:decoration-[#0B7A75]"
                     >
                       {item.model}
                     </button>
                   ))}
                 </div>
               </div>
-
-              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] text-[#94A3B8]">
-                <span>Free delivery above ₹499</span>
-                <span>Same-day dispatch before 4 PM</span>
-                <span>GST invoice included</span>
-              </div>
             </div>
 
-            {/* Right: Clean studio photography cards with labels cleanly BELOW image */}
-            <div className="lg:col-span-6">
-              <div className="grid grid-cols-12 gap-3.5">
+            {/* Right column — Single calm editorial product frame with interactive switcher */}
+            <div className="lg:col-span-6 lg:pl-6">
+              <div className="overflow-hidden rounded-[2px] bg-white">
                 <button
                   type="button"
-                  onClick={() => setActiveProduct(heroProducts[0])}
-                  className="group col-span-7 overflow-hidden rounded-md bg-white text-left transition hover:shadow-xl"
+                  onClick={() => setActiveProduct(currentHero.product)}
+                  className="group block w-full text-left focus:outline-none"
                 >
-                  <div className="aspect-[4/4.05] overflow-hidden bg-[#F4F5F7]">
+                  <div className="aspect-[16/11] w-full overflow-hidden bg-[#F2F3F5]">
                     <img
-                      src={heroProducts[0].variants[0].image}
-                      alt={heroProducts[0].name}
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                      src={currentHero.product.variants[0].image}
+                      alt={currentHero.product.name}
+                      className="h-full w-full object-contain p-4 transition duration-500 ease-out group-hover:scale-[1.03] sm:p-6"
                     />
                   </div>
-                  <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-[#111827]">
-                    <span className="truncate text-[13px] font-medium">
-                      {heroProducts[0].name}
-                    </span>
-                    <span className="tabular shrink-0 text-[13px] font-semibold">
-                      {formatINR(heroProducts[0].price)}
+                  <div className="flex items-center justify-between gap-4 border-t border-[#ECEFF3] px-5 py-3.5 text-[#12161C]">
+                    <div className="min-w-0">
+                      <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#818996]">
+                        {currentHero.tag}
+                      </span>
+                      <p className="truncate font-display text-[15px] font-semibold">
+                        {currentHero.caption}
+                      </p>
+                    </div>
+                    <span className="tabular shrink-0 text-[15px] font-semibold text-[#12161C]">
+                      {formatINR(currentHero.product.price)}
                     </span>
                   </div>
                 </button>
+              </div>
 
-                <div className="col-span-5 flex flex-col gap-3.5">
-                  {heroProducts.slice(1).map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setActiveProduct(item)}
-                      className="group flex flex-1 flex-col overflow-hidden rounded-md bg-white text-left transition hover:shadow-xl"
-                    >
-                      <div className="flex-1 overflow-hidden bg-[#F4F5F7]">
-                        <img
-                          src={item.variants[0].image}
-                          alt={item.name}
-                          className="aspect-[1.45/1] h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-                        />
-                      </div>
-                      <div className="flex items-center justify-between gap-2 px-3 py-2 text-[#111827]">
-                        <span className="truncate text-[12px] font-medium">
-                          {item.category === 'chargers' ? '65W GaN Charger' : 'ANC Earbuds'}
-                        </span>
-                        <span className="tabular shrink-0 text-[12px] font-semibold">
-                          {formatINR(item.price)}
-                        </span>
-                      </div>
-                    </button>
-                  ))}
+              {/* Clean switcher controls */}
+              <div className="mt-3 flex items-center justify-between text-[12px]">
+                <div className="flex items-center gap-5">
+                  {HERO_SLIDES.map((slide, idx) => {
+                    const active = idx === heroIndex;
+                    return (
+                      <button
+                        key={slide.product.id}
+                        type="button"
+                        onClick={() => setHeroIndex(idx)}
+                        className={`tabular border-b pb-1 transition ${
+                          active
+                            ? 'border-[#35C6C0] font-medium text-white'
+                            : 'border-transparent text-[#7C8797] hover:text-[#CBD5E1]'
+                        }`}
+                      >
+                        0{idx + 1} {slide.tag}
+                      </button>
+                    );
+                  })}
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveProduct(currentHero.product)}
+                  className="text-[#9AA5B4] underline-offset-4 transition hover:text-white hover:underline"
+                >
+                  Inspect item
+                </button>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Quiet White Service Strip */}
-        <section className="border-b border-[#E5E7EB] bg-white">
-          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-y-4 px-4 py-5 sm:px-6 lg:grid-cols-4 lg:gap-8 lg:px-8">
+        {/* Quiet Text-First Service Strip (no repetitive icon badges) */}
+        <section className="border-b border-[#E4E7EC] bg-white">
+          <div className="mx-auto grid max-w-[1280px] grid-cols-2 divide-y divide-[#ECEFF3] sm:divide-y-0 lg:grid-cols-4 lg:divide-x lg:divide-[#ECEFF3]">
             {[
-              { icon: Truck, title: 'Pan-India Courier', sub: 'Tracked Delhivery & Shiprocket delivery' },
-              { icon: FileText, title: 'GST Billing', sub: 'Tax invoice sent with every order' },
-              { icon: ShieldCheck, title: 'Quality Checked', sub: 'Replacement cover for transit damage' },
-              { icon: Store, title: 'Retail Backed', sub: `Direct from ${STORE_INFO.parentName} shops` },
+              { title: 'Free courier above ₹499', desc: 'Flat ₹49 below threshold' },
+              { title: 'Same-day store dispatch', desc: 'Orders placed before 4 PM' },
+              { title: 'GST tax invoice', desc: 'Included with every parcel' },
+              { title: 'Tracked delivery', desc: 'Delhivery & Shiprocket updates' },
             ].map((item) => (
-              <div key={item.title} className="flex items-center gap-3">
-                <item.icon className="h-4 w-4 shrink-0 text-[#0E7C79]" />
-                <div className="min-w-0">
-                  <p className="truncate text-[13px] font-medium text-[#111827]">{item.title}</p>
-                  <p className="truncate text-[12px] text-[#6B7280]">{item.sub}</p>
-                </div>
+              <div key={item.title} className="px-5 py-4 sm:px-7">
+                <p className="text-[13px] font-semibold text-[#12161C]">{item.title}</p>
+                <p className="mt-0.5 text-[12px] text-[#6E7785]">{item.desc}</p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* STANDARD WHITE PRODUCT SHOWCASE SECTION */}
-        <section id="catalog-section" className="bg-white py-14 sm:py-18">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col gap-4 border-b border-[#E5E7EB] pb-6 sm:flex-row sm:items-end sm:justify-between">
+        {/* =========================================================
+            STANDARD WHITE PRODUCT CATALOG
+            ========================================================= */}
+        <section id="catalog-section" className="bg-white py-14 sm:py-16">
+          <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h2 className="text-[26px] font-semibold tracking-[-0.025em] text-[#111827] sm:text-[30px]">
+                <h2 className="font-display text-[26px] font-semibold text-[#12161C] sm:text-[30px]">
                   {selectedModel
                     ? `Accessories for ${selectedModel}`
                     : selectedBrand
                       ? `${selectedBrand.name} Accessories`
-                      : 'All Accessories'}
+                      : 'Catalog'}
                 </h2>
-                <p className="mt-1 text-[14px] text-[#525D6B]">
-                  {filteredProducts.length}{' '}
-                  {filteredProducts.length === 1 ? 'item' : 'items'} available for courier dispatch.
+                <p className="mt-1 text-[13.5px] text-[#5A6270]">
+                  <span className="tabular font-medium text-[#12161C]">
+                    {filteredProducts.length}
+                  </span>{' '}
+                  {filteredProducts.length === 1 ? 'item' : 'items'} in stock for courier dispatch.
                 </p>
               </div>
 
-              <div className="relative w-fit">
-                <select
-                  aria-label="Sort products"
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="appearance-none rounded-md border border-[#D1D5DB] bg-white py-2 pl-3 pr-8 text-[13px] font-medium text-[#111827] outline-none focus:border-[#0A1018]"
-                >
-                  <option value="featured">Featured</option>
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
-                  <option value="discount">Biggest Discount</option>
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6B7280]" />
+              <div className="flex items-center gap-3">
+                <span className="text-[12px] text-[#818996]">Sort</span>
+                <div className="w-44">
+                  <CustomSelect
+                    compact
+                    align="right"
+                    placeholder="Sort"
+                    value={sortBy}
+                    options={SORT_OPTIONS}
+                    onChange={(val) => setSortBy(val as SortOption)}
+                  />
+                </div>
               </div>
             </div>
 
-            {/* Clean Category Underline / Pill Strip */}
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-              <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+            {/* Clean Architectural Underline Category Tabs */}
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-b border-[#E4E7EC]">
+              <div className="no-scrollbar flex items-center gap-6 overflow-x-auto">
                 {CATEGORIES.map((cat) => {
                   const active = activeCategory === cat.id;
                   return (
@@ -572,53 +570,55 @@ export default function App() {
                       key={cat.id}
                       type="button"
                       onClick={() => setActiveCategory(cat.id)}
-                      className={`shrink-0 rounded-full px-4 py-1.5 text-[13px] font-medium transition ${
+                      className={`shrink-0 border-b-2 pb-3 text-[13.5px] transition ${
                         active
-                          ? 'bg-[#0A1018] text-white'
-                          : 'bg-[#F3F4F6] text-[#374151] hover:bg-[#E5E7EB]'
+                          ? 'border-[#12161C] font-semibold text-[#12161C]'
+                          : 'border-transparent font-medium text-[#6E7785] hover:text-[#12161C]'
                       }`}
                     >
                       {cat.label}
+                      <span className="tabular ml-1.5 text-[11.5px] font-normal text-[#9AA2AF]">
+                        {cat.countLabel}
+                      </span>
                     </button>
                   );
                 })}
               </div>
 
               {(selectedModel || selectedBrand || searchQuery) && (
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-3 pb-3 text-[12px]">
                   {(selectedModel || selectedBrand) && (
                     <button
                       type="button"
                       onClick={clearModelFilter}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F7F6] px-3 py-1 text-[12px] font-medium text-[#0E7C79]"
+                      className="inline-flex items-center gap-1.5 font-medium text-[#0B7A75] hover:underline"
                     >
-                      <Smartphone className="h-3.5 w-3.5" />
                       {selectedModel || selectedBrand?.name}
-                      <X className="h-3 w-3" />
+                      <CloseIcon className="h-2.5 w-2.5" />
                     </button>
                   )}
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F4F6] px-3 py-1 text-[12px] font-medium text-[#111827]"
+                      className="inline-flex items-center gap-1.5 font-medium text-[#12161C] hover:underline"
                     >
                       “{searchQuery}”
-                      <X className="h-3 w-3" />
+                      <CloseIcon className="h-2.5 w-2.5" />
                     </button>
                   )}
                 </div>
               )}
             </div>
 
-            {/* Pure White Product Grid */}
+            {/* Product Grid */}
             {filteredProducts.length === 0 ? (
-              <div className="mt-10 rounded-md border border-dashed border-[#D1D5DB] py-16 text-center">
-                <p className="text-[15px] font-medium text-[#111827]">
-                  No products matched this filter.
+              <div className="mt-10 rounded-[2px] border border-dashed border-[#CFD5DE] py-16 text-center">
+                <p className="text-[14.5px] font-medium text-[#12161C]">
+                  No items match your current filter.
                 </p>
-                <p className="mt-1 text-[13px] text-[#6B7280]">
-                  Clear the phone model filter or view all categories.
+                <p className="mt-1 text-[13px] text-[#6E7785]">
+                  Clear the model filter or switch back to all accessories.
                 </p>
                 <button
                   type="button"
@@ -627,13 +627,13 @@ export default function App() {
                     setActiveCategory('all');
                     setSearchQuery('');
                   }}
-                  className="mt-4 rounded-md bg-[#0A1018] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#192435]"
+                  className="mt-4 h-9 rounded-[2px] bg-[#0C1016] px-4 text-[12.5px] font-medium text-white hover:bg-[#1E2633]"
                 >
-                  View all accessories
+                  Reset filters
                 </button>
               </div>
             ) : (
-              <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-9 grid grid-cols-1 gap-x-6 gap-y-11 sm:grid-cols-2 lg:grid-cols-3">
                 {filteredProducts.map((product) => {
                   const activeIdx = cardVariantIdx[product.id] ?? 0;
                   const currentVariant = product.variants[activeIdx] || product.variants[0];
@@ -641,46 +641,42 @@ export default function App() {
 
                   return (
                     <article key={product.id} className="group flex flex-col bg-white">
-                      <div className="relative overflow-hidden rounded-md bg-[#F4F5F7]">
-                        <button
-                          type="button"
-                          onClick={() => setActiveProduct(product)}
-                          className="block w-full text-left focus:outline-none"
-                          aria-label={`View ${product.name}`}
-                        >
-                          <img
-                            src={currentVariant.image}
-                            alt={`${product.name} — ${currentVariant.name}`}
-                            className="aspect-square w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
-                          />
-                        </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveProduct(product)}
+                        className="relative block aspect-square w-full overflow-hidden rounded-[2px] bg-[#F2F3F5] text-left focus:outline-none"
+                        aria-label={`View ${product.name}`}
+                      >
+                        <img
+                          src={currentVariant.image}
+                          alt={`${product.name} — ${currentVariant.name}`}
+                          className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
+                        />
+                      </button>
 
-                        {discount > 0 && (
-                          <span className="tabular pointer-events-none absolute right-3 top-3 rounded bg-white px-2 py-0.5 text-[11px] font-medium text-[#0E7C79] shadow-xs">
-                            {discount}% off
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="mt-4 flex flex-1 flex-col">
-                        <div className="flex items-center justify-between gap-2">
+                      <div className="mt-3.5 flex flex-1 flex-col">
+                        <div className="flex items-baseline justify-between gap-3">
                           <button
                             type="button"
                             onClick={() => setActiveProduct(product)}
-                            className="text-left text-[15px] font-semibold text-[#111827] transition hover:text-[#0E7C79]"
+                            className="text-left font-display text-[15.5px] font-semibold leading-snug text-[#12161C] transition hover:text-[#0B7A75]"
                           >
                             {product.name}
                           </button>
-                          <span className="tabular inline-flex shrink-0 items-center gap-1 text-[12px] text-[#525D6B]">
-                            <Star className="h-3.5 w-3.5 fill-[#111827] text-[#111827]" />
-                            {product.rating}
+                          <span className="tabular shrink-0 text-[15px] font-semibold text-[#12161C]">
+                            {formatINR(product.price)}
                           </span>
                         </div>
 
-                        <p className="mt-1 text-[13px] text-[#6B7280]">{product.shortSubtitle}</p>
+                        <div className="mt-1 flex items-center justify-between gap-3 text-[12.5px]">
+                          <span className="truncate text-[#6E7785]">{product.shortSubtitle}</span>
+                          <span className="tabular shrink-0 text-[12px] text-[#9AA2AF] line-through">
+                            {formatINR(product.mrp)}
+                          </span>
+                        </div>
 
-                        <div className="mt-3 flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5">
+                        <div className="mt-auto flex items-center justify-between gap-3 border-t border-[#ECEFF3] pt-3.5">
+                          <div className="flex items-center gap-2">
                             {product.variants.map((v, idx) => (
                               <button
                                 key={v.id}
@@ -690,32 +686,26 @@ export default function App() {
                                 onClick={() =>
                                   setCardVariantIdx((prev) => ({ ...prev, [product.id]: idx }))
                                 }
-                                className={`h-4 w-4 rounded-full border transition ${
+                                className={`h-3.5 w-3.5 rounded-full border transition ${
                                   idx === activeIdx
-                                    ? 'border-[#111827] ring-1 ring-[#111827] ring-offset-2'
-                                    : 'border-black/15 hover:border-[#111827]'
+                                    ? 'border-[#12161C] ring-1 ring-[#12161C] ring-offset-2'
+                                    : 'border-black/20 hover:border-[#12161C]'
                                 }`}
                                 style={{ backgroundColor: v.swatch }}
                               />
                             ))}
-                          </div>
-                          <span className="text-[12px] text-[#6B7280]">
-                            {product.universal
-                              ? 'Universal fit'
-                              : selectedModel && product.compatibleModels.includes(selectedModel)
-                                ? `Fits ${selectedModel}`
-                                : `${product.compatibleModels.length} models`}
-                          </span>
-                        </div>
-
-                        <div className="mt-auto flex items-center justify-between pt-4">
-                          <div className="flex items-baseline gap-2">
-                            <span className="tabular text-[16px] font-semibold text-[#111827]">
-                              {formatINR(product.price)}
+                            <span className="ml-1 text-[11.5px] text-[#818996]">
+                              {product.universal
+                                ? 'Universal'
+                                : selectedModel && product.compatibleModels.includes(selectedModel)
+                                  ? selectedModel
+                                  : `${product.compatibleModels.length} models`}
                             </span>
-                            <span className="tabular text-[13px] text-[#9CA3AF] line-through">
-                              {formatINR(product.mrp)}
-                            </span>
+                            {discount > 0 && (
+                              <span className="tabular hidden text-[11.5px] font-medium text-[#0B7A75] sm:inline">
+                                · {discount}% off
+                              </span>
+                            )}
                           </div>
 
                           <button
@@ -731,9 +721,9 @@ export default function App() {
                                 );
                               }
                             }}
-                            className="rounded-md border border-[#D1D5DB] bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#111827] transition hover:border-[#0A1018] hover:bg-[#0A1018] hover:text-white"
+                            className="shrink-0 text-[12.5px] font-semibold text-[#12161C] underline decoration-[#CFD5DE] underline-offset-4 transition hover:text-[#0B7A75] hover:decoration-[#0B7A75]"
                           >
-                            {!product.universal && !selectedModel ? 'Select Model' : 'Add to Cart'}
+                            {!product.universal && !selectedModel ? 'Choose model' : 'Add to cart'}
                           </button>
                         </div>
                       </div>
@@ -745,20 +735,20 @@ export default function App() {
           </div>
         </section>
 
-        {/* Clean Phone Brand Directory (inspired by maxbhi.com functionality) */}
+        {/* Architectural Hairline Brand Directory */}
         <section
           id="brands-directory"
-          className="border-t border-[#E5E7EB] bg-[#F8F9FB] py-14 sm:py-16"
+          className="border-t border-[#E4E7EC] bg-[#F7F8FA] py-14 sm:py-16"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <h2 className="text-[24px] font-semibold tracking-[-0.02em] text-[#111827]">
-              Browse by Phone Brand
+          <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
+            <h2 className="font-display text-[24px] font-semibold text-[#12161C]">
+              Browse by phone model
             </h2>
-            <p className="mt-1 text-[14px] text-[#525D6B]">
-              Pick your phone to quickly filter compatible covers and accessories.
+            <p className="mt-1 text-[13.5px] text-[#5A6270]">
+              Select a brand below to jump straight to compatible covers and accessories.
             </p>
 
-            <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-b border-[#DCE1E8]">
               {PHONE_BRANDS.map((b) => {
                 const isActive = b.id === expandedDirBrand;
                 return (
@@ -766,69 +756,59 @@ export default function App() {
                     key={b.id}
                     type="button"
                     onClick={() => setExpandedDirBrand(b.id)}
-                    className={`rounded-md border px-3.5 py-3 text-left transition ${
+                    className={`border-b-2 pb-2.5 text-[13.5px] transition ${
                       isActive
-                        ? 'border-[#0A1018] bg-[#0A1018] text-white'
-                        : 'border-[#E5E7EB] bg-white text-[#111827] hover:border-[#9CA3AF]'
+                        ? 'border-[#12161C] font-semibold text-[#12161C]'
+                        : 'border-transparent font-medium text-[#6E7785] hover:text-[#12161C]'
                     }`}
                   >
-                    <p className="text-[13px] font-semibold">{b.name}</p>
-                    <p
-                      className={`tabular mt-0.5 text-[11px] ${
-                        isActive ? 'text-[#94A3B8]' : 'text-[#6B7280]'
-                      }`}
-                    >
-                      {b.models.length} models
-                    </p>
+                    {b.name}
+                    <span className="tabular ml-1.5 text-[11.5px] font-normal text-[#9AA2AF]">
+                      {b.models.length}
+                    </span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="mt-4 rounded-md border border-[#E5E7EB] bg-white p-5">
-              <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3">
-                <h3 className="text-[13px] font-semibold text-[#111827]">
-                  {dirBrand.name} models
-                </h3>
+            <div className="mt-6 grid grid-cols-2 gap-px bg-[#E4E7EC] sm:grid-cols-3 lg:grid-cols-4 border border-[#E4E7EC]">
+              {dirBrand.models.map((m) => (
                 <button
+                  key={m}
                   type="button"
-                  onClick={() => {
-                    setSelectedBrandId(dirBrand.id);
-                    setSelectedModel('');
-                    scrollToCatalog();
-                  }}
-                  className="text-[13px] font-medium text-[#0E7C79] hover:underline"
+                  onClick={() => handleSelectModelFromDirectory(dirBrand.id, m)}
+                  className="flex items-center justify-between bg-white px-4 py-3.5 text-left text-[13px] font-medium text-[#12161C] transition hover:bg-[#0C1016] hover:text-white"
                 >
-                  View all {dirBrand.name}
+                  <span>{m}</span>
+                  <span className="text-[12px] opacity-40">→</span>
                 </button>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {dirBrand.models.map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => handleSelectModelFromDirectory(dirBrand.id, m)}
-                    className="rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-1.5 text-[13px] font-medium text-[#111827] transition hover:border-[#0A1018] hover:bg-white"
-                  >
-                    {m}
-                  </button>
-                ))}
-              </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedBrandId(dirBrand.id);
+                  setSelectedModel('');
+                  scrollToCatalog();
+                }}
+                className="flex items-center justify-between bg-[#F2F3F5] px-4 py-3.5 text-left text-[13px] font-semibold text-[#0B7A75] transition hover:bg-[#E8F5F4]"
+              >
+                <span>All {dirBrand.name} items</span>
+                <span>→</span>
+              </button>
             </div>
           </div>
         </section>
 
-        {/* Simple, Human Retail Store Band — Solid Deep Navy */}
-        <section id="about-store" className="bg-[#0A1018] py-14 text-white sm:py-16">
-          <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+        {/* Retail Store & Dispatch Process — Solid Obsidian Navy */}
+        <section id="about-store" className="bg-[#0C1016] py-14 text-white sm:py-16">
+          <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-5">
-              <h2 className="text-[26px] font-semibold leading-snug tracking-[-0.02em] sm:text-[30px]">
-                From {STORE_INFO.parentName} retail counters, now delivered across India.
+              <h2 className="font-display text-[26px] font-semibold leading-snug sm:text-[30px]">
+                Run from {STORE_INFO.parentName} retail counters, shipped across India.
               </h2>
-              <p className="mt-3 text-[14px] leading-relaxed text-[#A3B1C2]">
-                Every order is model-checked, packed by our store staff, billed with GST, and
-                shipped through verified courier partners. Questions before ordering? Message us
-                directly on WhatsApp.
+              <p className="mt-3 text-[14px] leading-relaxed text-[#9AA5B4]">
+                Every order is verified for handset compatibility, packed in-store with a GST
+                invoice, and handed to courier partners with tracking updates.
               </p>
 
               <div className="mt-6 flex flex-wrap gap-3">
@@ -836,10 +816,9 @@ export default function App() {
                   href={`https://wa.me/${STORE_INFO.whatsappNumber}?text=Hi%20Phone%20Planet%2C%20I%20need%20help%20choosing%20an%20accessory.`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-md bg-white px-4 py-2.5 text-[13px] font-medium text-[#0A1018] transition hover:bg-[#F1F5F9]"
+                  className="inline-flex h-10 items-center rounded-[2px] bg-white px-5 text-[13px] font-medium text-[#0C1016] transition hover:bg-[#EAEEF3]"
                 >
-                  <MessageCircle className="h-4 w-4 text-[#0E7C79]" />
-                  WhatsApp Support
+                  WhatsApp support
                 </a>
                 <button
                   type="button"
@@ -847,38 +826,39 @@ export default function App() {
                     setTrackInitialId(orders[0]?.orderId);
                     setTrackOpen(true);
                   }}
-                  className="inline-flex items-center gap-2 rounded-md border border-white/20 px-4 py-2.5 text-[13px] font-medium text-white transition hover:border-white/40 hover:bg-white/5"
+                  className="inline-flex h-10 items-center rounded-[2px] border border-white/25 px-5 text-[13px] font-medium text-white transition hover:border-white/50 hover:bg-white/5"
                 >
-                  <Truck className="h-4 w-4" />
-                  Track an Order
+                  Track an order
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 lg:col-span-7">
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 lg:col-span-7">
               {[
                 {
-                  step: '1',
-                  title: 'Check your model',
-                  text: 'Confirm the exact phone model before checkout so the right cover ships first time.',
+                  num: '01',
+                  title: 'Model check',
+                  text: 'Buyers confirm their exact phone model before adding to cart to avoid wrong-fit returns.',
                 },
                 {
-                  step: '2',
-                  title: 'Packed with GST bill',
-                  text: 'Our team checks quality, packs securely, and generates your courier label & invoice.',
+                  num: '02',
+                  title: 'In-store packing',
+                  text: 'Staff prints the GST bill and courier label straight from the admin order queue.',
                 },
                 {
-                  step: '3',
-                  title: 'Tracked delivery',
-                  text: 'Receive SMS and WhatsApp tracking updates until the package reaches your door.',
+                  num: '03',
+                  title: 'Live courier tracking',
+                  text: 'Tracking IDs go out over SMS and WhatsApp until doorstep delivery.',
                 },
-              ].map((card) => (
-                <div key={card.step} className="border-t border-white/15 pt-4">
-                  <span className="tabular text-[12px] font-semibold text-[#2AC7C2]">
-                    0{card.step}
+              ].map((step) => (
+                <div key={step.num} className="border-t border-white/15 pt-4">
+                  <span className="tabular text-[11.5px] font-medium text-[#35C6C0]">
+                    {step.num}
                   </span>
-                  <h3 className="mt-2 text-[15px] font-semibold text-white">{card.title}</h3>
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-[#94A3B8]">{card.text}</p>
+                  <h3 className="mt-2 font-display text-[15px] font-semibold text-white">
+                    {step.title}
+                  </h3>
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-[#9AA5B4]">{step.text}</p>
                 </div>
               ))}
             </div>
@@ -886,19 +866,21 @@ export default function App() {
         </section>
       </main>
 
-      {/* Clean Footer */}
-      <footer className="bg-[#070B11] text-[#94A3B8]">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+      {/* Minimal Footer */}
+      <footer className="bg-[#080B10] text-[#9AA5B4]">
+        <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-8 px-5 py-12 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
           <div>
-            <BrandLogo tone="light" compact />
-            <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-[#7D8DA1]">
+            <BrandLogo tone="light" />
+            <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-[#7C8797]">
               {STORE_INFO.tagline}
             </p>
-            <p className="mt-3 text-[12px] text-[#64748B]">{STORE_INFO.storeHours}</p>
+            <p className="mt-3 text-[12px] text-[#5F6978]">{STORE_INFO.storeHours}</p>
           </div>
 
           <div>
-            <h4 className="text-[13px] font-semibold text-white">Shop</h4>
+            <h4 className="font-display text-[12.5px] font-semibold uppercase tracking-[0.06em] text-white">
+              Shop
+            </h4>
             <ul className="mt-3 space-y-2 text-[13px]">
               {CATEGORIES.map((c) => (
                 <li key={c.id}>
@@ -918,7 +900,9 @@ export default function App() {
           </div>
 
           <div>
-            <h4 className="text-[13px] font-semibold text-white">Help</h4>
+            <h4 className="font-display text-[12.5px] font-semibold uppercase tracking-[0.06em] text-white">
+              Support
+            </h4>
             <ul className="mt-3 space-y-2 text-[13px]">
               <li>
                 <button
@@ -929,40 +913,38 @@ export default function App() {
                   }}
                   className="transition hover:text-white"
                 >
-                  Track Your Order
+                  Track your order
                 </button>
               </li>
-              <li>Shipping Policy</li>
-              <li>Return &amp; Replacement</li>
-              <li>Warranty Terms</li>
+              <li>Shipping policy</li>
+              <li>Returns &amp; unboxing video</li>
+              <li>Warranty terms</li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-[13px] font-semibold text-white">Store Details</h4>
+            <h4 className="font-display text-[12.5px] font-semibold uppercase tracking-[0.06em] text-white">
+              Store
+            </h4>
             <ul className="mt-3 space-y-2 text-[13px]">
-              <li className="flex items-start gap-2">
-                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2AC7C2]" />
-                <span>{STORE_INFO.parentName} (shop address to be updated)</span>
-              </li>
+              <li>{STORE_INFO.parentName} (shop address pending)</li>
               <li className="tabular text-[#CBD5E1]">{STORE_INFO.phoneDisplay}</li>
               <li>{STORE_INFO.email}</li>
-              <li className="text-[12px] text-[#64748B]">{STORE_INFO.gstLabel}</li>
+              <li className="text-[12px] text-[#5F6978]">{STORE_INFO.gstLabel}</li>
             </ul>
           </div>
         </div>
 
         <div className="border-t border-white/10">
-          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-[12px] text-[#64748B] sm:flex-row sm:px-6 lg:px-8">
-            <p>© 2026 {STORE_INFO.parentName}. All rights reserved.</p>
-            <p>Sample catalog &amp; checkout preview — Razorpay &amp; Shiprocket ready</p>
+          <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-2 px-5 py-4 text-[12px] text-[#5F6978] sm:flex-row sm:px-8">
+            <p>© 2026 {STORE_INFO.parentName}.</p>
+            <p>Demo preview — sample catalog, pincode &amp; checkout data</p>
           </div>
         </div>
       </footer>
 
-      {/* Subtle Add-to-Cart Toast */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-md bg-[#0A1018] px-4 py-3 text-[13px] text-white shadow-xl animate-fade-in">
+        <div className="animate-panel-fade fixed bottom-5 right-5 z-50 flex items-center gap-4 rounded-[2px] bg-[#0C1016] px-4 py-3 text-[13px] text-white shadow-xl">
           <span>{toast}</span>
           <button
             type="button"
@@ -970,9 +952,9 @@ export default function App() {
               setToast(null);
               setCartOpen(true);
             }}
-            className="font-semibold text-[#2AC7C2] hover:underline"
+            className="font-semibold text-[#35C6C0] hover:underline"
           >
-            View Cart
+            View cart
           </button>
         </div>
       )}

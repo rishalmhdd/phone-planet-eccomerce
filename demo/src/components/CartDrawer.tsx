@@ -1,16 +1,6 @@
 import React, { useState } from 'react';
-import {
-  CheckCircle2,
-  Minus,
-  Plus,
-  ShoppingBag,
-  Tag,
-  Trash2,
-  Truck,
-  X,
-  ArrowRight,
-} from 'lucide-react';
 import { DemoOrder, STORE_INFO, formatINR } from '../data/catalog';
+import { ArrowRightIcon, CheckIcon, CloseIcon, MinusIcon, PlusIcon } from './Icons';
 
 export interface CartItem {
   key: string;
@@ -92,7 +82,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     const orderNum = Math.floor(1000 + Math.random() * 8999);
     const newOrder: DemoOrder = {
       orderId: `PP-2026-${orderNum}`,
-      placedAt: 'Just now (Demo Order)',
+      placedAt: 'Just now (Demo)',
       customerName: customerName.trim() || 'Demo Customer',
       pincode: pincode.trim() || '682001',
       city: city.trim() || 'India',
@@ -117,95 +107,88 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#070D14]/60 backdrop-blur-[2px] animate-fade-in"
+      className="fixed inset-0 z-50 flex justify-end bg-[#0C1016]/55"
       role="dialog"
       aria-modal="true"
       aria-label="Shopping cart"
       onClick={handleClose}
     >
       <div
-        className="flex h-full w-full max-w-md flex-col bg-white shadow-2xl animate-slide-in-right"
+        className="animate-drawer-in flex h-full w-full max-w-[430px] flex-col bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Drawer header */}
-        <div className="flex items-center justify-between border-b border-[#E5EAF0] px-5 py-4">
-          <div className="flex items-center gap-2">
-            <ShoppingBag className="h-4 w-4 text-[#0B121B]" />
-            <h2 className="text-sm font-semibold text-[#0B121B]">
-              {step === 'cart'
-                ? `Your Cart (${items.reduce((s, i) => s + i.qty, 0)})`
-                : step === 'checkout'
-                  ? 'Sample Courier Checkout'
-                  : 'Demo Order Confirmed'}
-            </h2>
-          </div>
+        <div className="flex items-center justify-between border-b border-[#E4E7EC] px-6 py-4">
+          <h2 className="font-display text-[15px] font-semibold text-[#12161C]">
+            {step === 'cart'
+              ? `Cart (${items.reduce((s, i) => s + i.qty, 0)})`
+              : step === 'checkout'
+                ? 'Courier Checkout Preview'
+                : 'Order Confirmed'}
+          </h2>
           <button
             onClick={handleClose}
             aria-label="Close cart"
-            className="flex h-8 w-8 items-center justify-center rounded-sm text-[#516072] transition hover:bg-[#F4F5F7] hover:text-[#0B121B]"
+            className="flex h-8 w-8 items-center justify-center rounded-[2px] text-[#5A6270] transition hover:bg-[#F2F3F5] hover:text-[#12161C]"
           >
-            <X className="h-4 w-4" />
+            <CloseIcon className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        {/* Free shipping meter */}
         {step === 'cart' && items.length > 0 && (
-          <div className="border-b border-[#E5EAF0] bg-[#F8FAFC] px-5 py-3">
-            <div className="flex items-center gap-2 text-xs text-[#334155]">
-              <Truck className="h-3.5 w-3.5 shrink-0 text-[#0D6E6B]" />
+          <div className="border-b border-[#E4E7EC] bg-[#F8F9FA] px-6 py-3">
+            <p className="text-[12px] text-[#454D59]">
               {qualifiesFreeShipping ? (
-                <span className="font-medium text-[#0D6E6B]">
-                  Unlocked free pan-India courier shipping
-                </span>
+                <span className="font-medium text-[#0B7A75]">Free pan-India courier unlocked.</span>
               ) : (
-                <span>
-                  Add <strong className="tabular">{formatINR(freeShipRemaining)}</strong> more for
-                  free shipping
-                </span>
+                <>
+                  Add <strong className="tabular font-semibold">{formatINR(freeShipRemaining)}</strong>{' '}
+                  more for free delivery.
+                </>
               )}
-            </div>
-            <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
+            </p>
+            <div className="mt-2 h-[2px] w-full bg-[#DCE1E8]">
               <div
-                className="h-full rounded-full bg-[#0E7C79] transition-all duration-300"
+                className="h-full bg-[#0B7A75] transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
           </div>
         )}
 
-        {/* Drawer body */}
-        <div className="flex-1 overflow-y-auto px-5 py-4">
+        <div className="flex-1 overflow-y-auto px-6 py-5">
           {step === 'success' && lastOrder ? (
-            <div className="flex h-full flex-col items-center justify-center text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E8FAF8] text-[#0D6E6B]">
-                <CheckCircle2 className="h-6 w-6" />
+            <div className="flex h-full flex-col justify-center">
+              <div className="flex h-10 w-10 items-center justify-center rounded-[2px] bg-[#E8F5F4] text-[#0B7A75]">
+                <CheckIcon className="h-4 w-4" />
               </div>
-              <h3 className="mt-4 text-lg font-semibold text-[#0B121B]">Demo order created</h3>
-              <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-[#516072]">
-                No real payment was charged. This simulates how customers receive an order ID,
-                courier AWB, and WhatsApp tracking link after checkout.
+              <h3 className="mt-4 font-display text-[20px] font-semibold text-[#12161C]">
+                Sample order placed
+              </h3>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-[#5A6270]">
+                No real charge was made. This previews the order ID, AWB code, and tracking flow
+                your customers receive after checkout.
               </p>
 
-              <div className="mt-5 w-full rounded-sm border border-[#E5EAF0] bg-[#F8FAFC] p-4 text-left text-xs">
-                <div className="flex justify-between py-1">
-                  <span className="text-[#788698]">Order ID</span>
-                  <span className="tabular font-semibold text-[#0B121B]">{lastOrder.orderId}</span>
+              <dl className="mt-5 divide-y divide-[#ECEFF3] border-y border-[#E4E7EC] text-[12.5px]">
+                <div className="flex justify-between py-2.5">
+                  <dt className="text-[#818996]">Order ID</dt>
+                  <dd className="tabular font-semibold text-[#12161C]">{lastOrder.orderId}</dd>
                 </div>
-                <div className="flex justify-between py-1">
-                  <span className="text-[#788698]">Courier</span>
-                  <span className="font-medium text-[#0B121B]">{lastOrder.courier}</span>
+                <div className="flex justify-between py-2.5">
+                  <dt className="text-[#818996]">Courier</dt>
+                  <dd className="font-medium text-[#12161C]">{lastOrder.courier}</dd>
                 </div>
-                <div className="flex justify-between py-1">
-                  <span className="text-[#788698]">AWB Number</span>
-                  <span className="tabular font-medium text-[#0B121B]">{lastOrder.awb}</span>
+                <div className="flex justify-between py-2.5">
+                  <dt className="text-[#818996]">AWB Number</dt>
+                  <dd className="tabular font-medium text-[#12161C]">{lastOrder.awb}</dd>
                 </div>
-                <div className="flex justify-between border-t border-[#E5EAF0] pt-2 mt-1">
-                  <span className="text-[#788698]">Total ({lastOrder.paymentMethod})</span>
-                  <span className="tabular font-semibold text-[#0B121B]">
+                <div className="flex justify-between py-2.5">
+                  <dt className="text-[#818996]">Total ({lastOrder.paymentMethod})</dt>
+                  <dd className="tabular font-semibold text-[#12161C]">
                     {formatINR(lastOrder.total)}
-                  </span>
+                  </dd>
                 </div>
-              </div>
+              </dl>
 
               <button
                 type="button"
@@ -214,34 +197,33 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   setStep('cart');
                   onOpenTrackOrder(lastOrder.orderId);
                 }}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-sm bg-[#0B121B] px-4 py-3 text-xs font-medium text-white transition hover:bg-[#172436]"
+                className="mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-[2px] bg-[#0C1016] text-[13px] font-medium text-white transition hover:bg-[#1E2633]"
               >
-                Track This Order Live
-                <ArrowRight className="h-3.5 w-3.5" />
+                Open Order Tracker
+                <ArrowRightIcon className="h-3.5 w-3.5" />
               </button>
             </div>
           ) : step === 'checkout' ? (
             <form id="demo-checkout-form" onSubmit={handleSubmitOrder} className="space-y-4">
-              <div className="rounded-sm border border-[#E5EAF0] bg-[#F8FAFC] px-3 py-2 text-[11px] text-[#516072]">
-                Sample flow preview — in production this connects directly to{' '}
-                <strong className="text-[#0B121B]">Razorpay / Cashfree</strong> &amp;{' '}
-                <strong className="text-[#0B121B]">Shiprocket / Delhivery</strong>.
-              </div>
+              <p className="border-l-2 border-[#0B7A75] pl-3 text-[12px] text-[#5A6270]">
+                Demo checkout — live builds connect to Razorpay / Cashfree and Shiprocket /
+                Delhivery.
+              </p>
 
               <div>
-                <label className="text-xs font-medium text-[#0B121B]">Full name</label>
+                <label className="text-[12.5px] font-medium text-[#12161C]">Full name</label>
                 <input
                   required
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="e.g. Rahul Menon"
-                  className="mt-1 w-full rounded-sm border border-[#CBD5E1] px-3 py-2 text-sm outline-none focus:border-[#0B121B]"
+                  className="mt-1 h-10 w-full rounded-[2px] border border-[#CFD5DE] px-3 text-[13.5px] outline-none focus:border-[#12161C]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-medium text-[#0B121B]">Mobile (WhatsApp)</label>
+                  <label className="text-[12.5px] font-medium text-[#12161C]">Mobile</label>
                   <input
                     required
                     inputMode="tel"
@@ -249,11 +231,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
                     placeholder="98XXXXXXXX"
-                    className="tabular mt-1 w-full rounded-sm border border-[#CBD5E1] px-3 py-2 text-sm outline-none focus:border-[#0B121B]"
+                    className="tabular mt-1 h-10 w-full rounded-[2px] border border-[#CFD5DE] px-3 text-[13.5px] outline-none focus:border-[#12161C]"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-[#0B121B]">Pincode</label>
+                  <label className="text-[12.5px] font-medium text-[#12161C]">Pincode</label>
                   <input
                     required
                     inputMode="numeric"
@@ -261,64 +243,61 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     value={pincode}
                     onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
                     placeholder="682001"
-                    className="tabular mt-1 w-full rounded-sm border border-[#CBD5E1] px-3 py-2 text-sm outline-none focus:border-[#0B121B]"
+                    className="tabular mt-1 h-10 w-full rounded-[2px] border border-[#CFD5DE] px-3 text-[13.5px] outline-none focus:border-[#12161C]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-medium text-[#0B121B]">City &amp; State</label>
+                <label className="text-[12.5px] font-medium text-[#12161C]">City &amp; State</label>
                 <input
                   required
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   placeholder="e.g. Kochi, Kerala"
-                  className="mt-1 w-full rounded-sm border border-[#CBD5E1] px-3 py-2 text-sm outline-none focus:border-[#0B121B]"
+                  className="mt-1 h-10 w-full rounded-[2px] border border-[#CFD5DE] px-3 text-[13.5px] outline-none focus:border-[#12161C]"
                 />
               </div>
 
               <div>
-                <span className="text-xs font-medium text-[#0B121B]">Payment method</span>
-                <div className="mt-2 space-y-2">
-                  <label className="flex cursor-pointer items-center justify-between rounded-sm border border-[#CBD5E1] px-3 py-2.5 text-xs transition has-[:checked]:border-[#0B121B] has-[:checked]:bg-[#F8FAFC]">
-                    <span className="flex items-center gap-2 font-medium text-[#0B121B]">
+                <span className="text-[12.5px] font-medium text-[#12161C]">Payment</span>
+                <div className="mt-2 divide-y divide-[#E4E7EC] rounded-[2px] border border-[#CFD5DE]">
+                  <label className="flex cursor-pointer items-center justify-between px-3.5 py-3 text-[13px] transition has-[:checked]:bg-[#F8F9FA]">
+                    <span className="flex items-center gap-2.5 font-medium text-[#12161C]">
                       <input
                         type="radio"
                         name="pay"
                         checked={paymentMethod === 'Prepaid (UPI)'}
                         onChange={() => setPaymentMethod('Prepaid (UPI)')}
-                        className="accent-[#0B121B]"
+                        className="accent-[#0C1016]"
                       />
                       UPI / Cards / Netbanking
                     </span>
-                    <span className="text-[11px] font-medium text-[#0D6E6B]">No extra fee</span>
+                    <span className="text-[11.5px] text-[#0B7A75]">No fee</span>
                   </label>
-                  <label className="flex cursor-pointer items-center justify-between rounded-sm border border-[#CBD5E1] px-3 py-2.5 text-xs transition has-[:checked]:border-[#0B121B] has-[:checked]:bg-[#F8FAFC]">
-                    <span className="flex items-center gap-2 font-medium text-[#0B121B]">
+                  <label className="flex cursor-pointer items-center justify-between px-3.5 py-3 text-[13px] transition has-[:checked]:bg-[#F8F9FA]">
+                    <span className="flex items-center gap-2.5 font-medium text-[#12161C]">
                       <input
                         type="radio"
                         name="pay"
                         checked={paymentMethod === 'Cash on Delivery'}
                         onChange={() => setPaymentMethod('Cash on Delivery')}
-                        className="accent-[#0B121B]"
+                        className="accent-[#0C1016]"
                       />
-                      Cash on Delivery (COD)
+                      Cash on Delivery
                     </span>
-                    <span className="tabular text-[11px] text-[#516072]">
-                      +{formatINR(STORE_INFO.codFee)} handling
+                    <span className="tabular text-[11.5px] text-[#5A6270]">
+                      +{formatINR(STORE_INFO.codFee)}
                     </span>
                   </label>
                 </div>
               </div>
             </form>
           ) : items.length === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F4F5F7] text-[#788698]">
-                <ShoppingBag className="h-5 w-5" />
-              </div>
-              <p className="mt-4 text-sm font-medium text-[#0B121B]">Your cart is empty</p>
-              <p className="mt-1 max-w-[220px] text-xs text-[#788698]">
-                Select your phone model to browse matching covers, chargers, and accessories.
+            <div className="flex h-full flex-col justify-center text-center">
+              <p className="text-[14px] font-medium text-[#12161C]">Your cart is empty.</p>
+              <p className="mt-1 text-[13px] text-[#818996]">
+                Choose a phone model to browse matching covers and accessories.
               </p>
             </div>
           ) : (
@@ -326,114 +305,104 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               {items.map((item) => (
                 <div
                   key={item.key}
-                  className="flex gap-3.5 border-b border-[#E5EAF0] pb-4 last:border-b-0"
+                  className="flex gap-3.5 border-b border-[#ECEFF3] pb-4 last:border-b-0"
                 >
                   <img
                     src={item.image}
                     alt={item.name}
-                    className="h-20 w-20 shrink-0 rounded-sm bg-[#F4F5F7] object-cover"
+                    className="h-20 w-20 shrink-0 rounded-[2px] bg-[#F2F3F5] object-cover"
                   />
                   <div className="flex flex-1 flex-col">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-xs font-semibold text-[#0B121B]">{item.name}</p>
-                        <p className="mt-0.5 text-[11px] text-[#516072]">
+                        <p className="text-[13px] font-semibold text-[#12161C]">{item.name}</p>
+                        <p className="mt-0.5 text-[12px] text-[#5A6270]">
                           {item.variantName} · {item.selectedModel}
                         </p>
                       </div>
                       <button
                         onClick={() => onRemove(item.key)}
-                        aria-label={`Remove ${item.name}`}
-                        className="text-[#94A3B8] transition hover:text-[#C62828]"
+                        className="text-[11.5px] text-[#818996] underline-offset-2 transition hover:text-[#B42318] hover:underline"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        Remove
                       </button>
                     </div>
-                    <div className="mt-auto flex items-center justify-between pt-2">
-                      <div className="inline-flex items-center rounded-sm border border-[#E5EAF0]">
+                    <div className="mt-auto flex items-center justify-between pt-2.5">
+                      <div className="inline-flex items-center rounded-[2px] border border-[#CFD5DE]">
                         <button
                           onClick={() => onUpdateQty(item.key, -1)}
                           aria-label="Decrease quantity"
-                          className="px-2 py-1 text-[#516072] hover:bg-[#F4F5F7]"
+                          className="px-2.5 py-1.5 text-[#5A6270] hover:bg-[#F2F3F5]"
                         >
-                          <Minus className="h-3 w-3" />
+                          <MinusIcon />
                         </button>
-                        <span className="tabular px-2.5 text-xs font-medium text-[#0B121B]">
+                        <span className="tabular px-2.5 text-[12.5px] font-medium text-[#12161C]">
                           {item.qty}
                         </span>
                         <button
                           onClick={() => onUpdateQty(item.key, 1)}
                           aria-label="Increase quantity"
-                          className="px-2 py-1 text-[#516072] hover:bg-[#F4F5F7]"
+                          className="px-2.5 py-1.5 text-[#5A6270] hover:bg-[#F2F3F5]"
                         >
-                          <Plus className="h-3 w-3" />
+                          <PlusIcon />
                         </button>
                       </div>
-                      <div className="text-right">
-                        <span className="tabular text-sm font-semibold text-[#0B121B]">
-                          {formatINR(item.price * item.qty)}
-                        </span>
-                      </div>
+                      <span className="tabular text-[14px] font-semibold text-[#12161C]">
+                        {formatINR(item.price * item.qty)}
+                      </span>
                     </div>
                   </div>
                 </div>
               ))}
 
-              {/* Sample Coupon Box */}
               <form onSubmit={handleApplyCoupon} className="pt-2">
                 <div className="flex gap-2">
-                  <div className="relative flex-1">
-                    <Tag className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#788698]" />
-                    <input
-                      value={couponInput}
-                      onChange={(e) => setCouponInput(e.target.value)}
-                      placeholder="Coupon (try PLANET10)"
-                      className="w-full rounded-sm border border-[#CBD5E1] py-2 pl-8 pr-3 text-xs uppercase outline-none placeholder:normal-case focus:border-[#0B121B]"
-                    />
-                  </div>
+                  <input
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value)}
+                    placeholder="Coupon code (PLANET10)"
+                    className="h-9 flex-1 rounded-[2px] border border-[#CFD5DE] px-3 text-[12.5px] uppercase outline-none placeholder:normal-case placeholder:text-[#9AA2AF] focus:border-[#12161C]"
+                  />
                   <button
                     type="submit"
-                    className="rounded-sm border border-[#0B121B] px-3.5 py-2 text-xs font-medium text-[#0B121B] transition hover:bg-[#0B121B] hover:text-white"
+                    className="h-9 rounded-[2px] border border-[#12161C] px-4 text-[12.5px] font-medium text-[#12161C] transition hover:bg-[#0C1016] hover:text-white"
                   >
                     Apply
                   </button>
                 </div>
-                {couponMsg && (
-                  <p className="mt-1.5 text-[11px] text-[#0D6E6B]">{couponMsg}</p>
-                )}
+                {couponMsg && <p className="mt-1.5 text-[12px] text-[#0B7A75]">{couponMsg}</p>}
               </form>
             </div>
           )}
         </div>
 
-        {/* Drawer footer totals */}
         {step !== 'success' && items.length > 0 && (
-          <div className="border-t border-[#E5EAF0] bg-white px-5 py-4">
-            <div className="space-y-1.5 text-xs">
-              <div className="flex justify-between text-[#516072]">
+          <div className="border-t border-[#E4E7EC] bg-white px-6 py-4">
+            <div className="space-y-1.5 text-[12.5px]">
+              <div className="flex justify-between text-[#5A6270]">
                 <span>Subtotal (incl. GST)</span>
-                <span className="tabular text-[#0B121B]">{formatINR(subtotal)}</span>
+                <span className="tabular text-[#12161C]">{formatINR(subtotal)}</span>
               </div>
               {discount > 0 && (
-                <div className="flex justify-between text-[#0D6E6B]">
-                  <span>Coupon ({appliedCoupon})</span>
+                <div className="flex justify-between text-[#0B7A75]">
+                  <span>Discount ({appliedCoupon})</span>
                   <span className="tabular">−{formatINR(discount)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-[#516072]">
+              <div className="flex justify-between text-[#5A6270]">
                 <span>Courier shipping</span>
-                <span className="tabular text-[#0B121B]">
+                <span className="tabular text-[#12161C]">
                   {shippingFee === 0 ? 'Free' : formatINR(shippingFee)}
                 </span>
               </div>
               {codCharge > 0 && (
-                <div className="flex justify-between text-[#516072]">
-                  <span>COD handling fee</span>
-                  <span className="tabular text-[#0B121B]">{formatINR(codCharge)}</span>
+                <div className="flex justify-between text-[#5A6270]">
+                  <span>COD handling</span>
+                  <span className="tabular text-[#12161C]">{formatINR(codCharge)}</span>
                 </div>
               )}
-              <div className="flex justify-between border-t border-[#E5EAF0] pt-2 text-sm font-semibold text-[#0B121B]">
-                <span>Total Payable</span>
+              <div className="flex justify-between border-t border-[#E4E7EC] pt-2.5 text-[14px] font-semibold text-[#12161C]">
+                <span>Total</span>
                 <span className="tabular">{formatINR(grandTotal)}</span>
               </div>
             </div>
@@ -442,24 +411,24 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => setStep('checkout')}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-sm bg-[#0B121B] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#172436]"
+                className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-[2px] bg-[#0C1016] text-[13.5px] font-medium text-white transition hover:bg-[#1E2633]"
               >
-                Proceed to Checkout
-                <ArrowRight className="h-4 w-4" />
+                Checkout
+                <ArrowRightIcon className="h-3.5 w-3.5" />
               </button>
             ) : (
               <div className="mt-4 flex gap-2">
                 <button
                   type="button"
                   onClick={() => setStep('cart')}
-                  className="rounded-sm border border-[#CBD5E1] px-4 py-3 text-xs font-medium text-[#516072] hover:text-[#0B121B]"
+                  className="h-11 rounded-[2px] border border-[#CFD5DE] px-4 text-[13px] font-medium text-[#5A6270] hover:text-[#12161C]"
                 >
                   Back
                 </button>
                 <button
                   type="submit"
                   form="demo-checkout-form"
-                  className="flex flex-1 items-center justify-center gap-2 rounded-sm bg-[#0B121B] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#172436]"
+                  className="h-11 flex-1 rounded-[2px] bg-[#0C1016] text-[13.5px] font-medium text-white transition hover:bg-[#1E2633]"
                 >
                   Place Demo Order
                 </button>

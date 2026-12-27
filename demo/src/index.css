@@ -1,23 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  /* Standard clean typography pairing inspired by your reference sites */
-  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-heading: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  /* Distinct hardware-retail font pairing (zero Inter / Plus Jakarta defaults) */
+  --font-display: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  /* Solid dark navy theme inspired by the client's logo — NO grid squares */
-  --color-navy-950: #0a1018;
-  --color-navy-900: #101826;
-  --color-navy-800: #192435;
-  --color-accent: #2ac7c2;
-  --color-accent-dark: #0e7c79;
+  /* Solid dark navy-charcoal echoing the client's logo theme */
+  --color-obsidian: #0c1016;
+  --color-obsidian-soft: #141a23;
+  --color-teal-dark: #0b7a75;
+  --color-teal-light: #35c6c0;
 
-  /* Pure standard white commerce tokens */
-  --color-ink: #111827;
-  --color-ink-muted: #525d6b;
-  --color-ink-subtle: #6b7280;
-  --color-line: #e5e7eb;
-  --color-well: #f4f5f7;
+  /* Pure white commerce palette */
+  --color-ink: #12161c;
+  --color-ink-muted: #5a6270;
+  --color-ink-faint: #818996;
+  --color-rule: #e4e7ec;
+  --color-well: #f2f3f5;
 }
 
 @layer base {
@@ -25,25 +24,30 @@
     scroll-behavior: smooth;
     font-family: var(--font-sans);
     background-color: #ffffff;
-    color: #111827;
+    color: #12161c;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   h1,
   h2,
   h3,
   h4 {
-    font-family: var(--font-heading);
-    letter-spacing: -0.02em;
+    font-family: var(--font-display);
+    letter-spacing: -0.022em;
   }
 
   button,
   a,
-  select,
-  input {
+  input,
+  textarea {
     font-family: inherit;
   }
+}
+
+.font-display {
+  font-family: var(--font-display);
 }
 
 .tabular {
@@ -58,7 +62,7 @@
   scrollbar-width: none;
 }
 
-@keyframes slideInRight {
+@keyframes drawerIn {
   from {
     transform: translateX(100%);
   }
@@ -67,19 +71,25 @@
   }
 }
 
-@keyframes fadeIn {
+@keyframes panelFade {
   from {
     opacity: 0;
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
+    transform: translateY(0);
   }
 }
 
-.animate-slide-in-right {
-  animation: slideInRight 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.animate-drawer-in {
+  animation: drawerIn 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-panel-fade {
+  animation: panelFade 140ms ease-out forwards;
 }
 
 .animate-fade-in {
-  animation: fadeIn 180ms ease-out forwards;
+  animation: panelFade 160ms ease-out forwards;
 }
